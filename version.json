@@ -1,1 +1,1 @@
-{"version": 66, "note": "Supprimer une personne dans CONGÉS la retire aussi d’EMPLOYÉS / INTÉRIM, et inversement"}
+{"version": 67, "note": "CONGÉS : les personnes « NOUVEAU NOM » n’apparaissent plus tant qu’elles n’ont pas de vrai nom"}

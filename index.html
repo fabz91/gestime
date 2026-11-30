@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="gt-version" content="66">
+<meta name="gt-version" content="67">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GES"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#237a3b">
 <link rel="apple-touch-icon" href="ges-icon.png"><script>/* v62 : l'icône GES rouvre le dernier logiciel utilisé (GESTIME ou GESMAR) */try{if(!window.api&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!document.referrer&&!sessionStorage.getItem('ges-go')&&/^(gesmar|gestat)$/.test(localStorage.getItem('ges-app'))){sessionStorage.setItem('ges-go','1');location.replace(localStorage.getItem('ges-app')==='gestat'?'../Gestat/':'../gesmar/')}sessionStorage.setItem('ges-go','1')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest">
 <title>GESTIME</title>
@@ -512,8 +512,9 @@ function intFix(k){return plFix('intM',k,intD)}
 const byId=(ids,arr)=>ids.map(id=>arr.find(e=>e.id===id)).filter(Boolean);
 const MI=()=>byId(intIds(key(Y,M)),S.emps);
 const MS=()=>byId(plIds(S.stM,key(Y,M),stD),S.staff.people).filter(p=>!p.cg);
-const LE=y=>byId(plIds(S.lvE,String(y),leD),S.staff.people);
-const LI=y=>byId(plIds(S.lvI,String(y),liD(y)),S.emps);
+const hasNm=p=>{const n=String(p.name||'').trim().toUpperCase();return !!n&&n!=='NOUVEAU NOM'}; /* v67 : CONGÉS n'affiche que les personnes qui ont un vrai nom */
+const LE=y=>byId(plIds(S.lvE,String(y),leD),S.staff.people).filter(hasNm);
+const LI=y=>byId(plIds(S.lvI,String(y),liD(y)),S.emps).filter(hasNm);
 function intYearAll(y){const s=new Set();for(let m=0;m<12;m++)intIds(key(y,m)).forEach(i=>s.add(i));const L=S.leave[y]||{};Object.keys(L).forEach(i=>{if((L[i]||[]).length)s.add(i)});return S.emps.filter(e=>s.has(e.id))}
 function intMig(){if(S.intM)return false;S.intM={};const ks=new Set(Object.keys(S.data||{}));ks.add(key(Y,M));ks.forEach(k=>{S.intM[k]=S.emps.map(e=>({id:e.id}))});return true}
 function stMig(){if(S.stM)return false;S.stM={};const ks=new Set(Object.keys(S.staff.data||{}));ks.add(key(Y,M));ks.forEach(k=>{S.stM[k]=stD().map(id=>({id}))});return true}
