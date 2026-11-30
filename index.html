@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="gt-version" content="67">
+<meta name="gt-version" content="68">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GES"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#237a3b">
 <link rel="apple-touch-icon" href="ges-icon.png"><script>/* v62 : l'icône GES rouvre le dernier logiciel utilisé (GESTIME ou GESMAR) */try{if(!window.api&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!document.referrer&&!sessionStorage.getItem('ges-go')&&/^(gesmar|gestat)$/.test(localStorage.getItem('ges-app'))){sessionStorage.setItem('ges-go','1');location.replace(localStorage.getItem('ges-app')==='gestat'?'../Gestat/':'../gesmar/')}sessionStorage.setItem('ges-go','1')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest">
 <title>GESTIME</title>
@@ -568,7 +568,7 @@ function flat(){
 function calcFlat(){const n=dim(),k=key(Y,M);MI().forEach(e=>{const R=recs(e.id,k);let tot=0;for(let d=1;d<=n;d++){const m=calc(R[d]),c=$('[data-t="'+e.id+'_'+d+'"]');if(c){c.textContent=fmt(m);c.className='t'+(m?'':' z')}tot+=m}const f=$('[data-ft="'+e.id+'"]');if(f)f.textContent=fmt(tot)})}
 function recap(){
  const k=key(Y,M);let tot=0,tay=0;
- const body=MI().map(e=>{const R=recs(e.id,k),j=Object.values(R).filter(r=>calc(r)>0).length,m=monthTotal(e.id,k);
+ const body=MI().filter(hasNm).map(e=>{const R=recs(e.id,k),j=Object.values(R).filter(r=>calc(r)>0).length,m=monthTotal(e.id,k);
   const ya=Object.keys(S.data).filter(x=>x.startsWith(Y+'-')).reduce((s,kk)=>s+monthTotal(e.id,kk),0);tot+=m;tay+=ya;
   return `<tr><td>${esc(e.name)}</td><td><b>${fmt(m)}</b></td></tr>`}).join('');
  return `<div class="card"><h3 style="margin:0 0 6px">${MOIS[M]} ${Y}</h3><table class="rc"><thead><tr><th style="text-align:left">NOM</th><th>HEURES</th></tr></thead><tbody>${body}<tr class="tot"><td>TOTAL GÉNÉRAL</td><td>${fmt(tot)}</td></tr></tbody></table>
@@ -639,7 +639,7 @@ function emp1(){
  <div class="foot"><span>TOTAL ${MOIS[M].toLowerCase()}</span><span data-fs="${p.id}"></span></div></div>`}
 function empRec(){
  const T={hs:0,cp:0,ma:0,ab:0,abh:0};
- const rows=MS().map(p=>{const x=st(p);T.hs+=x.hs;T.cp+=x.cp;T.ma+=x.ma;T.ab+=x.ab;T.abh+=x.abh;
+ const rows=MS().filter(hasNm).map(p=>{const x=st(p);T.hs+=x.hs;T.cp+=x.cp;T.ma+=x.ma;T.ab+=x.ab;T.abh+=x.abh;
   return `<tr><td>${esc(p.name)}</td><td><b>${fmt(x.hs)}</b></td><td>${x.cp} j</td><td>${x.ma} j</td><td>${abTxt(x.ab,x.abh)}</td></tr>`}).join('');
  return `<div class="card"><h3 style="margin:0 0 6px">${MOIS[M]} ${Y}</h3><div class="sc"><table class="rc"><thead><tr><th style="text-align:left">NOM</th><th>HEURES SUP</th><th>CONGÉ</th><th>MALADIE</th><th>ABSENT</th></tr></thead><tbody>${rows}<tr class="tot"><td>TOTAL GÉNÉRAL</td><td>${fmt(T.hs)}</td><td>${T.cp} j</td><td>${T.ma} j</td><td>${abTxt(T.ab,T.abh)}</td></tr></tbody></table></div>
  <p style="margin:10px 0 0"><button data-xl="emp">📊 Export Excel</button> <span id="cp2" class="mut"></span></p><p style="margin:8px 0 0"><button data-xp="emp">🖨 Imprimer</button></p></div>`}
@@ -1403,7 +1403,7 @@ const xlSafe=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[
 const xlName=t=>'GESTIME-'+t+'-'+MOIS[M].toUpperCase()+'-'+Y+'-'+STORE.name+'.xlsx';
 // Intérims : colonnes A (arrivée), D (départ), P (pause), TOTAL. Au plus 5 intérims côte à côte :
 // au-delà, un nouveau tableau est ajouté en dessous, après une ligne vide (v37, demande du gérant).
-function xlInterim(){const k=key(Y,M),n=dim(),ALL=MI(),LVI=Object.fromEntries(ALL.map(q=>[q.id,leaveDays(q.id,Y,M)])),PER=5;
+function xlInterim(){const k=key(Y,M),n=dim(),ALL=MI().filter(hasNm),LVI=Object.fromEntries(ALL.map(q=>[q.id,leaveDays(q.id,Y,M)])),PER=5;
  const b4=(a,b,c,d,s)=>[Object.assign({v:a,L:1},s?{s}:{}),s?{v:b,s}:b,s?{v:c,s}:c,Object.assign({v:d,R:1},s?{s}:{})];
  const rows=[[{v:'INTÉRIMS — '+MOIS[M]+' '+Y+' — '+STORE.name,s:3}]],merges=[];
  const chunks=[];for(let i=0;i<ALL.length;i+=PER)chunks.push(ALL.slice(i,i+PER));if(!chunks.length)chunks.push([]);
@@ -1416,7 +1416,7 @@ function xlInterim(){const k=key(Y,M),n=dim(),ALL=MI(),LVI=Object.fromEntries(AL
   rows.push([{v:'TOTAL',s:4},...E.flatMap(e=>b4('','','',fmt(monthTotal(e.id,k)),4))])});
  const nb=Math.min(PER,Math.max(1,ALL.length));
  XL.out(xlName('INTERIMS'),'Intérims '+MOIS[M]+' '+Y,rows,merges,[9,...Array(nb).fill(0).flatMap(()=>[8,7,6,7])])}
-function xlEmployes(){const P=MS(),n=dim(),LV=Object.fromEntries(P.map(q=>[q.id,leaveDays(q.id,Y,M)])),Lb={hs:'Heures sup',cp:'Congé',mal:'Maladie',abs:'Absent'};
+function xlEmployes(){const P=MS().filter(hasNm),n=dim(),LV=Object.fromEntries(P.map(q=>[q.id,leaveDays(q.id,Y,M)])),Lb={hs:'Heures sup',cp:'Congé',mal:'Maladie',abs:'Absent'};
  const rows=[[{v:'EMPLOYÉS — '+MOIS[M]+' '+Y+' — '+STORE.name,s:3}],[{v:'JOUR',s:2},...P.map(p=>({v:p.name,s:2,L:1,R:1}))],[{v:'',s:2},...P.map(()=>({v:'',s:2,L:1,R:1}))]];
  for(let d=1;d<=n;d++){const wd=new Date(Y,M,d).getDay(),fr=ferie(Y,M,d);rows.push([{v:JRS[wd]+' '+d+(fr?' ('+fr+')':''),s:1},...P.map(p=>{let r=sdata(p.id).days[d]||{};if(!r.t&&LV[p.id].has(d))r={t:'cp'};if(!r.t||r.t==='x')return{v:'',L:1,R:1};
    return{v:Lb[r.t]+((r.t==='hs'||r.t==='abs')&&r.h?' '+r.h:''),L:1,R:1}})])}
