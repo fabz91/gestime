@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="gt-version" content="65">
+<meta name="gt-version" content="66">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GES"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#237a3b">
 <link rel="apple-touch-icon" href="ges-icon.png"><script>/* v62 : l'icône GES rouvre le dernier logiciel utilisé (GESTIME ou GESMAR) */try{if(!window.api&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!document.referrer&&!sessionStorage.getItem('ges-go')&&/^(gesmar|gestat)$/.test(localStorage.getItem('ges-app'))){sessionStorage.setItem('ges-go','1');location.replace(localStorage.getItem('ges-app')==='gestat'?'../Gestat/':'../gesmar/')}sessionStorage.setItem('ges-go','1')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest">
 <title>GESTIME</title>
@@ -522,6 +522,8 @@ function lvMig(){if(S.lvE&&S.lvI)return false;S.lvE=S.lvE||{};S.lvI=S.lvI||{};co
 // retire une personne de la liste générale si elle n'est plus dans aucun mois ni aucune année
 function plPurge(id){const inL=n=>plKeys(S[n]).some(k=>S[n][k].some(x=>x.id===id));if(['intM','stM','lvE','lvI'].some(inL))return;
  S.emps=S.emps.filter(x=>x.id!==id);S.staff.people=S.staff.people.filter(x=>x.id!==id);Object.values(S.data).forEach(m=>delete m[id]);Object.values(S.staff.data).forEach(m=>delete m[id]);for(const y in S.leave)delete S.leave[y][id]}
+// v66 : retire une personne des mois [de .. à] (clés 'AAAA-MM') d'une liste mensuelle et efface ses saisies de ces mois
+function plCut(n,dflt,id,from,to,data){plFix(n,from,dflt);for(const k of plKeys(S[n]))if(k>=from&&k<=to){S[n][k]=S[n][k].filter(x=>x.id!==id);if(data&&data[k])delete data[k][id]}}
 function fixCur(){const L=MI();if(!L.some(e=>e.id===cur))cur=L[0]&&L[0].id}
 function header(){$('#mo').innerHTML=MOIS.map((n,i)=>`<option value="${i}" ${i===M?'selected':''}>${n}</option>`).join('');$('#yr').value=Y;bkInfo()}
 const CPI='<input type="text" class="cpx" value="CP" readonly tabindex="-1" title="Congé posé dans l’onglet Congés" aria-label="Congé payé">';
@@ -1061,15 +1063,17 @@ document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||ev.isComposing)ret
 // ===== CONFIRMATION DE SUPPRESSION (fenêtre au milieu) =====
 function askDelete(kind,id){let p;if(kind==='epers')p=epFind(id);else if(kind==='egrp'){const g=S.emp.groups.find(x=>x.id===id);p=g&&{name:g.title+' (tout le groupe)'}}else p=(['int','intm','lvi'].includes(kind)?S.emps:S.staff.people).find(x=>x.id===id);if(!p)return;
  const old=$('#dlg');if(old)old.remove();const o=document.createElement('div');o.id='dlg';o.dataset.kind=kind;o.dataset.id=id;
- o.innerHTML=`<div class="dlgb" role="dialog" aria-modal="true"><h3>Supprimer ${esc(p.name)}${kind==='intm'||kind==='staffm'?' de '+MOIS[M].toLowerCase()+' '+Y:kind==='lve'||kind==='lvi'?' des congés '+Y:''} ?</h3><p class="mut">${kind==='intm'||kind==='staffm'?'Seules ses saisies de '+MOIS[M].toLowerCase()+' '+Y+' seront supprimées. Les autres mois et ses congés ne changent pas.':kind==='lve'||kind==='lvi'?'Seuls ses congés '+Y+' seront supprimés. Les autres années ne changent pas.':'Toutes ses données seront supprimées.'} Vous pourrez annuler avec la flèche ↶ en haut.</p><div class="lrow" style="justify-content:flex-end"><button id="dlgn">Annuler</button><button id="dlgy" class="pri del2">Supprimer</button></div></div>`;
+ o.innerHTML=`<div class="dlgb" role="dialog" aria-modal="true"><h3>Supprimer ${esc(p.name)}${kind==='intm'||kind==='staffm'?' de '+MOIS[M].toLowerCase()+' '+Y:kind==='lve'||kind==='lvi'?' des congés '+Y:''} ?</h3><p class="mut">${kind==='intm'||kind==='staffm'?'Ses saisies de '+MOIS[M].toLowerCase()+' '+Y+' et ses congés '+Y+' seront supprimés (il disparaît aussi de l’onglet CONGÉS '+Y+'). Les autres mois ne changent pas.':kind==='lve'||kind==='lvi'?'Ses congés '+Y+' seront supprimés, et il sera aussi retiré de l’onglet '+(kind==='lve'?'EMPLOYÉS':'INTÉRIM')+(M<11?' de '+MOIS[M].toLowerCase()+' à décembre '+Y:' de décembre '+Y)+'. Les mois d’avant ne changent pas.':'Toutes ses données seront supprimées.'} Vous pourrez annuler avec la flèche ↶ en haut.</p><div class="lrow" style="justify-content:flex-end"><button id="dlgn">Annuler</button><button id="dlgy" class="pri del2">Supprimer</button></div></div>`;
  document.body.appendChild(o);$('#dlgn').focus()}
 function closeDlg(){const o=$('#dlg');if(o)o.remove()}
 function doDelete(kind,id){
  if(kind==='epers'){epData().groups.forEach(g=>{g.people=g.people.filter(x=>x.id!==id)});save();render();return}
  if(kind==='egrp'){S.emp.groups=S.emp.groups.filter(x=>x.id!==id);save();render();return}
  if(kind==='intm'||kind==='staffm'){const k=key(Y,M);if(kind==='intm'){plDel('intM',k,intD,id);if(S.data[k])delete S.data[k][id]}else{plDel('stM',k,stD,id);if(S.staff.data[k])delete S.staff.data[k][id];if(ecur===id)ecur=null}
+  {const y=String(Y);if(kind==='intm')plDel('lvI',y,liD(y),id);else plDel('lvE',y,leD,id);if(S.leave[Y])delete S.leave[Y][id]} /* v66 : aussi retiré des congés de l'année */
   plPurge(id);fixCur();confirmDel=false;save();render();return}
  if(kind==='lve'||kind==='lvi'){const y=String(Y);if(kind==='lve')plDel('lvE',y,leD,id);else plDel('lvI',y,liD(y),id);if(S.leave[Y])delete S.leave[Y][id];
+  if(kind==='lve'){plCut('stM',stD,id,key(Y,M),y+'-12',S.staff.data);if(ecur===id)ecur=null}else plCut('intM',intD,id,key(Y,M),y+'-12',S.data); /* v66 : aussi retiré d'Employés / Intérim, du mois affiché à décembre */
   plPurge(id);fixCur();confirmDel=false;save();render();return}
  if(kind==='int'){S.emps=S.emps.filter(x=>x.id!==id);Object.values(S.data).forEach(m=>delete m[id]);for(const k in S.intM||{})if(Array.isArray(S.intM[k]))S.intM[k]=S.intM[k].filter(x=>x.id!==id);fixCur()}
  else{S.staff.people=S.staff.people.filter(x=>x.id!==id);Object.values(S.staff.data).forEach(m=>delete m[id]);if(ecur===id)ecur=null}
