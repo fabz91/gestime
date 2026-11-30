@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="gt-version" content="63">
+<meta name="gt-version" content="64">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GES"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#237a3b">
 <link rel="apple-touch-icon" href="ges-icon.png"><script>/* v62 : l'icône GES rouvre le dernier logiciel utilisé (GESTIME ou GESMAR) */try{if(!window.api&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!document.referrer&&!sessionStorage.getItem('ges-go')&&/^(gesmar|gestat)$/.test(localStorage.getItem('ges-app'))){sessionStorage.setItem('ges-go','1');location.replace(localStorage.getItem('ges-app')==='gestat'?'../Gestat/':'../gesmar/')}sessionStorage.setItem('ges-go','1')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest">
 <title>GESTIME</title>
@@ -113,6 +113,9 @@ input[data-f=name],.nmf,#nm2{text-transform:uppercase}
 .fl td input[type=time][data-d]::-webkit-calendar-picker-indicator{display:none}
 .fl td input[type=time][data-d]::-webkit-datetime-edit-fields-wrapper{padding:0}
 .add3{font-size:11px;padding:1px 8px;margin-left:8px;color:var(--ink)}
+#lkd{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:210;display:flex;align-items:center;justify-content:center;padding:20px}
+#lkd input{width:100%;box-sizing:border-box;font-size:16px;padding:8px 10px;margin:4px 0 6px}
+#lkd .lke{color:var(--dng);min-height:1.2em;margin:0 0 6px;font-size:13px}
 #dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
 .dlgb{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;width:min(380px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .dlgb h3{margin:0 0 8px}
@@ -269,6 +272,12 @@ select[data-auto]{font-style:italic}
 .fl th.gh,.ibd{height:34px;font-size:12px;font-weight:700;letter-spacing:.1em;padding:0}
 .fl th.gh .add3{margin:0 0 0 8px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.7);color:#fff;font-weight:700;padding:3px 12px;border-radius:14px;font-size:12px;letter-spacing:0}
 .ibd.g0{background:var(--acc)}
+/* v64 : cadenas de la grille EMPLOYÉS */
+.ibd{position:relative}
+.lkb{position:absolute;left:8px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.7);color:#fff;border-radius:14px;padding:1px 10px;font-size:15px;line-height:1.4;cursor:pointer;letter-spacing:0}
+.lkb.open{background:#fff;border-color:#fff}
+.lkz select:disabled,.lkz input:disabled,.lkz textarea:disabled,.lkz button:disabled{cursor:not-allowed;opacity:.85}
+.phlk{margin:0 0 8px}.phlk .lkb{position:static;transform:none;background:var(--acc);border-color:var(--acc);font-size:14px;padding:4px 12px}.phlk .lkb.open{background:var(--card);color:var(--ink);border-color:var(--line)}
 .lt th.gh{height:34px}.lt thead tr+tr th{top:34px}
 .emp3 thead tr:nth-child(1) th{top:0;height:44px}
 .emp2 thead tr+tr th{top:34px;height:44px}
@@ -576,7 +585,7 @@ function empPh(){
  for(let d=1;d<=n;d++){const fr=ferie(Y,M,d),wd=new Date(Y,M,d).getDay(),isT=td.getFullYear()===Y&&td.getMonth()===M&&td.getDate()===d;let r=D.days[d]||{};const au=!r.t&&LV&&LV.has(d);if(au)r={t:'cp'};else if(r.t==='x')r={};
   rows+=`<tr class="${wd===0||wd===6?'we':''} ${isT?'td':''} ${fr?'ferie':''}"><td class="d">${JRS[wd]} ${d}${fr?`<div class="fn">${esc(fr)}</div>`:''}</td><td><select data-p="${p.id}" data-d2="${d}" data-f="t" class="${r.t?'s-'+r.t:''}"${au?' data-auto="1" title="Congé posé dans l’onglet Congés"':''}>${EO.map(o=>`<option value="${o[0]}"${(r.t||'')===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></td><td><input type="time" data-p="${p.id}" data-d2="${d}" data-f="h" value="${r.h||''}" style="display:${r.t==='hs'||r.t==='abs'?'':'none'}"></td></tr>`;
   if(wd===0&&d<n)rows+=`<tr class="wsep"><td colspan="3"></td></tr>`}
- return `${phSel('esel',[['Employés',P]],ecur)}<div class="phtot phtot2" data-fs="${p.id}"></div>
+ return `<div class="phlk">${lkBtn(1)}</div>${phSel('esel',[['Employés',P]],ecur)}<div class="phtot phtot2" data-fs="${p.id}"></div>
  <div class="phcard"><table class="pht pht-e"><tbody>${rows}</tbody></table></div>
  <div class="phcard phx"><label>Acompte €<input type="number" data-p="${p.id}" data-f="ac" placeholder="€" value="${D.ac==null?'':D.ac}"${D.ac<0?' style="color:var(--dng)"':''}></label><label>Note<textarea class="nta" data-p="${p.id}" data-f="note" rows="3" placeholder="Note (acompte, prêt, remarques…)">${esc(D.note||'')}</textarea></label></div>
  <p style="text-align:center;margin:12px 0"><button class="chip add" data-pa="add">+ Ajouter un employé</button></p>`}
@@ -608,7 +617,7 @@ function emp(){
  b+='<tr><td class="d">ACOMPTE €</td>'+P.map(p=>{const D=sdata(p.id);return `<td class="b"><div class="ce"><input type="number" data-p="${p.id}" data-f="ac" placeholder="€" value="${D.ac==null?'':D.ac}" style="width:100%${D.ac<0?';color:var(--dng)':''}"></div></td>`}).join('')+(P.length?'':'<td class="b"></td>')+'</tr>';
  b+='<tr class="nrow"><td class="d">NOTE</td>'+P.map(p=>{const D=sdata(p.id);return `<td class="b"><textarea class="nta" data-p="${p.id}" data-f="note" rows="4" placeholder="Note (acompte, prêt, remarques…)">${esc(D.note||'')}</textarea></td>`}).join('')+(P.length?'':'<td class="b"></td>')+'</tr>';
  const f=`<tfoot><tr><td class="d">TOTAL</td>${P.map(p=>`<td class="b" data-fs="${p.id}"></td>`).join('')}${P.length?'':'<td class="b"></td>'}</tr></tfoot>`;
- return `<div class="ibd g0">EMPLOYÉS <button class="add3" data-pa="add">+ Nom</button></div><div class="fw"><table class="fl emp3"><thead>${hb}${h}</thead><tbody>${b}</tbody>${f}</table></div><p class="mut" style="margin:8px 0 0">Pour chaque jour : Heures sup (puis l’heure), Congé, Maladie ou Absent. Les totaux se calculent seuls.</p>`}
+ return `<div class="ibd g0">${lkBtn()}EMPLOYÉS <button class="add3" data-pa="add">+ Nom</button></div><div class="fw"><table class="fl emp3"><thead>${hb}${h}</thead><tbody>${b}</tbody>${f}</table></div><p class="mut" style="margin:8px 0 0">Pour chaque jour : Heures sup (puis l’heure), Congé, Maladie ou Absent. Les totaux se calculent seuls.</p>`}
 const EO=[['','—'],['hs','Heures sup'],['cp','Congé'],['mal','Maladie'],['abs','Absent']];
 function st(p){const D=sdata(p.id);let hs=0,cp=0,ma=0,ab=0,abh=0,yh=0;Object.values(effDays(p.id)).forEach(r=>{if(r.t==='hs')hs+=mins(r.h);else if(r.t==='cp')cp++;else if(r.t==='mal')ma++;else if(r.t==='abs'){if(r.h)abh+=mins(r.h);else ab++}});
  for(const kk in S.staff.data)if(kk.startsWith(Y+'-'))Object.values((S.staff.data[kk][p.id]||{days:{}}).days).forEach(r=>{if(r.t==='hs')yh+=mins(r.h)});return{D,hs,cp,ma,ab,abh,yh}}
@@ -863,7 +872,7 @@ function rpChange(t){const f=t.dataset.rf,x=rpd;if(!x)return;
  else if(f==='mo')x.mo=t.value;else if(f==='a'){x.a=t.value;if(!x.b||x.b<x.a)x.b=x.a}else if(f==='b')x.b=t.value;
  else if(f==='note'){x.note=t.value;return}
  const y=window.scrollY;render();window.scrollTo(0,y)}
-function render(){try{lvTab()}catch(e){}try{if(rpAutoSync())save()}catch(e){}if(noteFix()|intMig()|stMig()|lvMig()){try{save()}catch(e){}}S.emps.forEach(e=>e.name=String(e.name||'').toUpperCase());S.staff.people.forEach(q=>q.name=String(q.name||'').toUpperCase());if(S.emp)S.emp.groups.forEach(g=>{g.title=String(g.title||'').toUpperCase();g.people.forEach(q=>q.name=String(q.name||'').toUpperCase())});header();$('#tf').parentNode.style.display='';$('#tp').style.display='none';if(view==='plan')view='flat';if(eview==='one')eview='flat';$('#mi').className=mode==='int'?'on':'';$('#me').className=mode==='emp'?'on':'';$('#mc').className=mode==='leave'?'on':'';$('#mp').className=mode==='ep'?'on':'';{const bl=rpBlink(),m=$('#mr');m.className=(mode==='rep'?'on':'')+(bl?' blink':'');m.title=bl?'Congé à venir : choisissez un remplaçant':''}if(mode==='rep'){$('#tf').parentNode.style.display='none';$('#leg').style.display='none';$('.bar').style.display='none';$('#app').innerHTML=rpView();return}$('#tn').style.display=mode==='ep'?'':'none';$('#leg').style.display=(mode==='emp'&&eview==='flat')?'flex':'none';$('.bar').style.display=mode==='ep'?'none':'';['pm','mo','nm'].forEach(i=>$('#'+i).style.display=mode==='leave'?'none':'');if(mode==='ep'){const V2={tf:'flat',tr:'rec',tn:'new'};for(const i in V2)$('#'+i).className=(V2[i]===epview?'on':'');$('#app').innerHTML=epview==='rec'?epRec():epview==='new'?crView():epFlat();if(epview!=='rec')epCalc();return}if(mode==='emp'){const EV={tf:'flat',tp:'one',tr:'rec'};for(const i in EV)$('#'+i).className=EV[i]===eview?'on':'';$('#app').innerHTML=eview==='flat'?(PH()?empPh():emp()):eview==='one'?emp1():empRec();if(eview!=='rec')sumStaff();return}if(mode==='leave'){const V3={tf:'flat',tr:'rec'};for(const i in V3)$('#'+i).className=V3[i]===lview?'on':'';$('#app').innerHTML=lvMsg()+(lview==='rec'?leaveRec():PH()?lvPh():leaveView());if(lview!=='rec')sumLeave();return}const V={tf:'flat',tp:'plan',tr:'rec'};for(const i in V)$('#'+i).className=V[i]===view?'on':'';if(PH()&&view!=='rec'){$('#app').innerHTML=intPh();calcAll();return}$('#app').innerHTML=view==='flat'?flat():view==='plan'?plan():recap();if(view==='flat')calcFlat();else if(view==='plan')calcAll()}
+function render(){try{lvTab()}catch(e){}try{if(rpAutoSync())save()}catch(e){}if(noteFix()|intMig()|stMig()|lvMig()){try{save()}catch(e){}}S.emps.forEach(e=>e.name=String(e.name||'').toUpperCase());S.staff.people.forEach(q=>q.name=String(q.name||'').toUpperCase());if(S.emp)S.emp.groups.forEach(g=>{g.title=String(g.title||'').toUpperCase();g.people.forEach(q=>q.name=String(q.name||'').toUpperCase())});header();$('#tf').parentNode.style.display='';$('#tp').style.display='none';if(view==='plan')view='flat';if(eview==='one')eview='flat';$('#mi').className=mode==='int'?'on':'';$('#me').className=mode==='emp'?'on':'';$('#mc').className=mode==='leave'?'on':'';$('#mp').className=mode==='ep'?'on':'';{const bl=rpBlink(),m=$('#mr');m.className=(mode==='rep'?'on':'')+(bl?' blink':'');m.title=bl?'Congé à venir : choisissez un remplaçant':''}if(mode==='rep'){$('#tf').parentNode.style.display='none';$('#leg').style.display='none';$('.bar').style.display='none';$('#app').innerHTML=rpView();return}$('#tn').style.display=mode==='ep'?'':'none';$('#leg').style.display=(mode==='emp'&&eview==='flat')?'flex':'none';$('.bar').style.display=mode==='ep'?'none':'';['pm','mo','nm'].forEach(i=>$('#'+i).style.display=mode==='leave'?'none':'');if(mode==='ep'){const V2={tf:'flat',tr:'rec',tn:'new'};for(const i in V2)$('#'+i).className=(V2[i]===epview?'on':'');$('#app').innerHTML=epview==='rec'?epRec():epview==='new'?crView():epFlat();if(epview!=='rec')epCalc();return}if(mode==='emp'){const EV={tf:'flat',tp:'one',tr:'rec'};for(const i in EV)$('#'+i).className=EV[i]===eview?'on':'';$('#app').innerHTML=eview==='flat'?(PH()?empPh():emp()):eview==='one'?emp1():empRec();if(eview!=='rec')sumStaff();lkApply();return}if(mode==='leave'){const V3={tf:'flat',tr:'rec'};for(const i in V3)$('#'+i).className=V3[i]===lview?'on':'';$('#app').innerHTML=lvMsg()+(lview==='rec'?leaveRec():PH()?lvPh():leaveView());if(lview!=='rec')sumLeave();return}const V={tf:'flat',tp:'plan',tr:'rec'};for(const i in V)$('#'+i).className=V[i]===view?'on':'';if(PH()&&view!=='rec'){$('#app').innerHTML=intPh();calcAll();return}$('#app').innerHTML=view==='flat'?flat():view==='plan'?plan():recap();if(view==='flat')calcFlat();else if(view==='plan')calcAll()}
 function calcAll(){
  const e=MI().find(x=>x.id===cur);if(!e)return;const R=recs(e.id,key(Y,M)),n=dim(),wk=[];let w=0,tot=0;
  for(let d=1;d<=n;d++){const m=calc(R[d]),c=$(`[data-t="${d}"]`);if(c){c.textContent=fmt(m);c.className='t'+(m?'':' z')}
@@ -1016,6 +1025,30 @@ function histGo(d){const n=hi+d;if(n<0||n>=hist.length)return;const A=JSON.parse
  if(!S.emps.some(e=>e.id===cur))cur=S.emps[0]&&S.emps[0].id;ed=null;confirmDel=false;histPersist();histUpd();histShow(histDiff(A,JSON.parse(hist[hi])))}
 document.addEventListener('keydown',ev=>{if(!(ev.ctrlKey||ev.metaKey))return;if(/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName))return;const k=ev.key.toLowerCase();
  if(k==='z'){ev.preventDefault();histGo(ev.shiftKey?1:-1)}else if(k==='y'){ev.preventDefault();histGo(1)}});
+
+// ===== v64 : CADENAS de la grille EMPLOYÉS (fermé au démarrage, mot de passe, refermé après 3 min sans activité) =====
+var empLock=true,lkLast=Date.now();
+var LK_PW='GES011288',LK_IDLE=3*60*1000;
+var lkNorm=v=>String(v||'').replace(/\s+/g,'').toUpperCase();
+function lkBtn(ph){return `<button type="button" class="lkb${empLock?'':' open'}" id="elk" title="${empLock?'Grille verrouillée : cliquez pour déverrouiller':'Grille déverrouillée : cliquez pour verrouiller'}" aria-label="${empLock?'Déverrouiller la grille':'Verrouiller la grille'}">${empLock?'🔒':'🔓'}${ph?(empLock?' Verrouillé':' Déverrouillé'):''}</button>`}
+function lkApply(){const a=$('#app');if(!a||mode!=='emp'||eview!=='flat')return;a.classList.toggle('lkz',empLock);
+ a.querySelectorAll('[data-p],[data-pa]').forEach(e=>{if(e.id==='elk')return;e.disabled=empLock})}
+function lkSet(v){empLock=v;lkLast=Date.now();if(mode==='emp'&&eview==='flat'){const ae=document.activeElement;if(v&&ae&&ae.blur)ae.blur();render()}}
+function lkClose(){const o=$('#lkd');if(o)o.remove()}
+function lkAsk(){lkClose();const o=document.createElement('div');o.id='lkd';
+ o.innerHTML=`<div class="dlgb" role="dialog" aria-modal="true"><h3>🔒 Déverrouiller la grille</h3><p class="mut" style="margin:0 0 6px">Entrez le mot de passe.</p><input type="password" id="lkp" autocomplete="off" aria-label="Mot de passe"><p class="lke" id="lke"></p><div class="lrow" style="justify-content:flex-end"><button type="button" id="lkn">Annuler</button><button type="button" id="lky" class="pri">Valider</button></div></div>`;
+ document.body.appendChild(o);setTimeout(()=>{const i=$('#lkp');if(i)i.focus()},0)}
+function lkTry(){const i=$('#lkp');if(!i)return;if(lkNorm(i.value)===LK_PW){lkClose();lkSet(false)}else{const e=$('#lke');if(e)e.textContent='Mot de passe incorrect.';i.value='';i.focus()}}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
+ if(t.id==='lkd'){lkClose();ev.stopPropagation();return}
+ const b=t.closest('button');if(!b)return;
+ if(b.id==='elk'){ev.stopPropagation();ev.preventDefault();if(empLock)lkAsk();else lkSet(true);return}
+ if(b.id==='lky'){ev.stopPropagation();lkTry();return}
+ if(b.id==='lkn'){ev.stopPropagation();lkClose();return}},true);
+document.addEventListener('keydown',ev=>{if(!$('#lkd'))return;if(ev.key==='Escape'){ev.preventDefault();lkClose();return}
+ if(ev.key==='Enter'&&ev.target&&ev.target.id==='lkp'){ev.preventDefault();ev.stopImmediatePropagation();lkTry()}},true);
+['pointerdown','keydown','wheel','touchstart','input'].forEach(n=>document.addEventListener(n,()=>{lkLast=Date.now()},{capture:true,passive:true}));
+setInterval(()=>{if(!empLock&&Date.now()-lkLast>=LK_IDLE)lkSet(true)},5000);
 
 // ===== ENTRÉE = valider et désélectionner =====
 document.addEventListener('keydown',ev=>{if(ev.key!=='Enter'||ev.isComposing)return;const t=ev.target,n=t.tagName;
