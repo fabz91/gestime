@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="gt-version" content="76">
+<meta name="gt-version" content="77">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GES"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#237a3b">
 <link rel="apple-touch-icon" href="ges-icon.png"><script>/* v62 : l'icône GES rouvre le dernier logiciel utilisé (GESTIME ou GESMAR) */try{if(!window.api&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!document.referrer&&!sessionStorage.getItem('ges-go')&&/^(gesmar|gestat)$/.test(localStorage.getItem('ges-app'))){sessionStorage.setItem('ges-go','1');location.replace(localStorage.getItem('ges-app')==='gestat'?'../Gestat/':'../gesmar/')}sessionStorage.setItem('ges-go','1')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest">
 <title>GESTIME</title>
@@ -222,7 +222,7 @@ select[data-auto]{font-style:italic}
 .emp3 thead tr:nth-child(2) th{top:30px;height:44px}
 .emp3 td.d{font-size:14px;font-weight:700;color:var(--ink)}
 .tfl{display:block;border-radius:6px;padding:0 6px;margin:1px 0;text-align:left;white-space:nowrap}
-.tfl.h{background:var(--hsb)}.tfl.c{background:var(--wk)}.tfl.a{background:var(--abb)}
+.tfl.f{background:var(--fe)}select.s-fer{background:var(--fe)}.tfl.h{background:var(--hsb)}.tfl.c{background:var(--wk)}.tfl.a{background:var(--abb)}
 .top{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
 .top h1{justify-self:start;white-space:nowrap}.top .undo{justify-self:end}
 .logo{display:flex;line-height:0}.logo .bg{fill:var(--ink)}.logo .fg{fill:var(--card)}.logo .st{fill:none;stroke:var(--card)}
@@ -646,7 +646,7 @@ function epPh(){
  return `${phSel('psel',G.map(x=>[x.title||'Personnes',x.people]),pcur)}<div class="phtot"><span>Total semaine</span><b data-epw="${p.id}"></b></div><div class="phcard">${rows}</div>
  <p style="text-align:center;margin:12px 0"><button class="chip add" data-ep="addp" data-g="${g.id}">+ Ajouter dans ${esc(g.title||'la liste')}</button></p>`}
 function emp(){
- const P=MS(),n=dim(),td=new Date(),LV=Object.fromEntries(P.map(q=>[q.id,leaveDays(q.id,Y,M)])),O=[['','—'],['hs','Heures sup'],['cp','Congé'],['mal','Maladie'],['abs','Absent']];
+ const P=MS(),n=dim(),td=new Date(),LV=Object.fromEntries(P.map(q=>[q.id,leaveDays(q.id,Y,M)])),O=EO;
  const hb='';
  const h=`<tr><th class="c0"></th>${P.map(p=>`<th class="b"><div class="nh"><input type="text" data-p="${p.id}" data-f="name" value="${esc(p.name)}" aria-label="Nom"><button class="xs" data-pa="del" data-id="${p.id}">${confirmDel===p.id?'Sûr ?':'✕'}</button></div></th>`).join('')}${P.length?'':'<th class="b"></th>'}</tr>`;
  let b='';
@@ -656,10 +656,10 @@ function emp(){
  b+='<tr><td class="d">ACOMPTE / PRÊT</td>'+P.map(p=>`<td class="b">${prCell(p.id)}</td>`).join('')+(P.length?'':'<td class="b"></td>')+'</tr>';
  b+='<tr class="nrow"><td class="d">NOTE</td>'+P.map(p=>{const D=sdata(p.id);return `<td class="b"><textarea class="nta" data-p="${p.id}" data-f="note" rows="4" placeholder="Note (acompte, prêt, remarques…)">${esc(D.note||'')}</textarea></td>`}).join('')+(P.length?'':'<td class="b"></td>')+'</tr>';
  const f=`<tfoot><tr><td class="d">TOTAL</td>${P.map(p=>`<td class="b" data-fs="${p.id}"></td>`).join('')}${P.length?'':'<td class="b"></td>'}</tr></tfoot>`;
- return `<div class="ibd g0">${lkBtn()}EMPLOYÉS <button class="add3" data-pa="add">+ Nom</button></div><div class="fw"><table class="fl emp3"><thead>${hb}${h}</thead><tbody>${b}</tbody>${f}</table></div><p class="mut" style="margin:8px 0 0">Pour chaque jour : Heures sup (puis l’heure), Congé, Maladie ou Absent. Les totaux se calculent seuls.</p>`}
-const EO=[['','—'],['hs','Heures sup'],['cp','Congé'],['mal','Maladie'],['abs','Absent']];
-function st(p){const D=sdata(p.id);let hs=0,cp=0,ma=0,ab=0,abh=0,yh=0;Object.values(effDays(p.id)).forEach(r=>{if(r.t==='hs')hs+=mins(r.h);else if(r.t==='cp')cp++;else if(r.t==='mal')ma++;else if(r.t==='abs'){if(r.h)abh+=mins(r.h);else ab++}});
- for(const kk in S.staff.data)if(kk.startsWith(Y+'-'))Object.values((S.staff.data[kk][p.id]||{days:{}}).days).forEach(r=>{if(r.t==='hs')yh+=mins(r.h)});return{D,hs,cp,ma,ab,abh,yh}}
+ return `<div class="ibd g0">${lkBtn()}EMPLOYÉS <button class="add3" data-pa="add">+ Nom</button></div><div class="fw"><table class="fl emp3"><thead>${hb}${h}</thead><tbody>${b}</tbody>${f}</table></div><p class="mut" style="margin:8px 0 0">Pour chaque jour : Heures sup (puis l’heure), Congé, Maladie, Absent ou Férié. Les totaux se calculent seuls.</p>`}
+const EO=[['','—'],['hs','Heures sup'],['cp','Congé'],['mal','Maladie'],['abs','Absent'],['fer','Férié']]; // v77 : Férié
+function st(p){const D=sdata(p.id);let hs=0,cp=0,ma=0,ab=0,abh=0,yh=0,fe=0;Object.values(effDays(p.id)).forEach(r=>{if(r.t==='hs')hs+=mins(r.h);else if(r.t==='cp')cp++;else if(r.t==='mal')ma++;else if(r.t==='fer')fe++;else if(r.t==='abs'){if(r.h)abh+=mins(r.h);else ab++}});
+ for(const kk in S.staff.data)if(kk.startsWith(Y+'-'))Object.values((S.staff.data[kk][p.id]||{days:{}}).days).forEach(r=>{if(r.t==='hs')yh+=mins(r.h)});return{D,hs,cp,ma,ab,abh,yh,fe}}
 const abTxt=(d,m)=>(d?d+' j':'')+(m?(d?' + ':'')+fmt(m):'')||'0 j';
 function emp1(){
  const P=MS();if(!P.some(p=>p.id===ecur))ecur=P[0]&&P[0].id;
@@ -756,8 +756,8 @@ function ecPlages(days,t){const ks=Object.keys(days).map(Number).filter(d=>days[
 function ecEdp(p){const nk=s=>String(s||'').trim().toUpperCase();let q=null;try{for(const g of (S.emp&&S.emp.groups)||[])for(const x of g.people||[])if(nk(x.name)===nk(p.name))q=x}catch(e){}return q?epWeek(q):null}
 function ecHtml(){const P=MS().filter(hasNm),k=key(Y,M),n=dim();let tR=0;
  const lig=P.map(p=>{const x=st(p),E=effDays(p.id),D=sdata(p.id),L=prMois(p.id,k),old=D.ac!=null&&D.ac!==''?+D.ac:0,ret=Math.round((prSum(p.id,k)-(old<0?old:-old))*100)/100,w=ecEdp(p);tR+=ret;return{p,x,E,D,L,old,ret,w}});
- const sum=`<table class="ect"><thead><tr><th class="l">Salarié</th><th>Horaire / sem.</th><th>Heures sup</th><th>Congés</th><th>Maladie</th><th>Absences</th><th>Acomptes / prêts retenus</th></tr></thead><tbody>${lig.map(o=>`<tr><td class="l"><b>${esc(o.p.name)}</b></td><td>${o.w!=null?fmt(o.w):'—'}</td><td>${o.x.hs?'<b>'+fmt(o.x.hs)+'</b>':'—'}</td><td>${o.x.cp?o.x.cp+' j':'—'}</td><td>${o.x.ma?o.x.ma+' j':'—'}</td><td>${o.x.ab||o.x.abh?abTxt(o.x.ab,o.x.abh):'—'}</td><td>${o.ret?'<b class="ecr">'+prE(o.ret)+'</b>':'—'}</td></tr>`).join('')}</tbody>
-  <tfoot><tr><td class="l">TOTAL</td><td></td><td>${fmt(lig.reduce((s,o)=>s+o.x.hs,0))}</td><td>${lig.reduce((s,o)=>s+o.x.cp,0)} j</td><td>${lig.reduce((s,o)=>s+o.x.ma,0)} j</td><td>${abTxt(lig.reduce((s,o)=>s+o.x.ab,0),lig.reduce((s,o)=>s+o.x.abh,0))}</td><td>${tR?prE(tR):'—'}</td></tr></tfoot></table>`;
+ const sum=`<table class="ect"><thead><tr><th class="l">Salarié</th><th>Horaire / sem.</th><th>Heures sup</th><th>Congés</th><th>Maladie</th><th>Absences</th><th>Fériés</th><th>Acomptes / prêts retenus</th></tr></thead><tbody>${lig.map(o=>`<tr><td class="l"><b>${esc(o.p.name)}</b></td><td>${o.w!=null?fmt(o.w):'—'}</td><td>${o.x.hs?'<b>'+fmt(o.x.hs)+'</b>':'—'}</td><td>${o.x.cp?o.x.cp+' j':'—'}</td><td>${o.x.ma?o.x.ma+' j':'—'}</td><td>${o.x.ab||o.x.abh?abTxt(o.x.ab,o.x.abh):'—'}</td><td>${o.x.fe?o.x.fe+' j':'—'}</td><td>${o.ret?'<b class="ecr">'+prE(o.ret)+'</b>':'—'}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td class="l">TOTAL</td><td></td><td>${fmt(lig.reduce((s,o)=>s+o.x.hs,0))}</td><td>${lig.reduce((s,o)=>s+o.x.cp,0)} j</td><td>${lig.reduce((s,o)=>s+o.x.ma,0)} j</td><td>${abTxt(lig.reduce((s,o)=>s+o.x.ab,0),lig.reduce((s,o)=>s+o.x.abh,0))}</td><td>${lig.reduce((s,o)=>s+o.x.fe,0)} j</td><td>${tR?prE(tR):'—'}</td></tr></tfoot></table>`;
  const fiche=o=>{const E=o.E,li=[];const jr=d=>JRS[new Date(Y,M,d).getDay()].toLowerCase()+' '+d;
   const hs=Object.keys(E).map(Number).sort((a,b)=>a-b).filter(d=>E[d].t==='hs'&&E[d].h);
   if(hs.length)li.push(['Heures sup ('+fmt(o.x.hs)+')',hs.map(d=>jr(d)+' : '+fmt(mins(E[d].h))).join(' · ')]);
@@ -765,6 +765,7 @@ function ecHtml(){const P=MS().filter(hasNm),k=key(Y,M),n=dim();let tR=0;
   const ma=ecPlages(E,'mal');if(ma.length)li.push(['Maladie ('+o.x.ma+' j)',ma.join(' · ')]);
   const ab=ecPlages(E,'abs'),abh=Object.keys(E).map(Number).sort((a,b)=>a-b).filter(d=>E[d].t==='abs'&&E[d].h).map(d=>jr(d)+' : '+fmt(mins(E[d].h)));
   if(ab.length||abh.length)li.push(['Absences ('+abTxt(o.x.ab,o.x.abh)+')',[...ab,...abh].join(' · ')]);
+  const fe=Object.keys(E).map(Number).sort((a,b)=>a-b).filter(d=>E[d].t==='fer');if(fe.length)li.push(['Jours fériés ('+o.x.fe+' j)',fe.map(d=>jr(d)+(ferie(Y,M,d)?' ('+esc(ferie(Y,M,d))+')':'')).join(' · ')]);
   o.L.forEach(z=>{const e=z.e;if(e.t==='ac')li.push(['Acompte',prE(z.p.v)+' versé le '+fd2(e.d)+(e.note?' — '+esc(e.note):'')]);
    else{const r=Math.round((e.mt-prPaid(e,k))*100)/100;li.push(['Prêt — mensualité '+z.p.i+'/'+z.p.n,prE(z.p.v)+' à retenir · prêt de '+prE(e.mt)+' du '+fd2(e.d)+' · reste dû après ce mois : '+prE(r)+(e.note?' — '+esc(e.note):'')])}});
   if(o.old)li.push(['Acompte (saisie libre)',prE(Math.abs(o.old))]);
@@ -779,7 +780,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  if(a==='open')ecOpen();else if(a==='x'){const o=$('#ecv');if(o)o.remove()}
  else if(a==='print'){document.body.classList.add('ecprinting');const fin=()=>{document.body.classList.remove('ecprinting');window.removeEventListener('afterprint',fin)};window.addEventListener('afterprint',fin);setTimeout(()=>window.print(),30)}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&$('#ecv')&&!$('#prd')){$('#ecv').remove()}});
-function sumStaff(){MS().forEach(p=>{let hs=0,a=0,c=0,ah=0;Object.values(effDays(p.id)).forEach(r=>{if(r.t==='hs')hs+=mins(r.h);else if(r.t==='cp')c++;else if(r.t==='abs'&&r.h)ah+=mins(r.h);else if(r.t)a++});const e=$('[data-fs="'+p.id+'"]');if(e)e.innerHTML='<span class="tfl h">HS '+fmt(hs)+'</span><span class="tfl c">Congés '+c+' j</span><span class="tfl a">Abs '+abTxt(a,ah)+'</span>'})}
+function sumStaff(){MS().forEach(p=>{let hs=0,a=0,c=0,ah=0,f=0;Object.values(effDays(p.id)).forEach(r=>{if(r.t==='hs')hs+=mins(r.h);else if(r.t==='cp')c++;else if(r.t==='fer')f++;else if(r.t==='abs'&&r.h)ah+=mins(r.h);else if(r.t)a++});const e=$('[data-fs="'+p.id+'"]');if(e)e.innerHTML='<span class="tfl h">HS '+fmt(hs)+'</span><span class="tfl c">Congés '+c+' j</span><span class="tfl a">Abs '+abTxt(a,ah)+'</span>'+(f?'<span class="tfl f">Fériés '+f+' j</span>':'')})}
 const addD=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 function lvAdd(pid,iso){const all=()=>Object.values(S.leave||{}).map(L=>L[pid]||[]).flat();
  if(all().some(x=>x.a<=iso&&(x.b||x.a)>=iso))return;
@@ -803,7 +804,7 @@ function staffChange(t){const pid=t.dataset.p,f=t.dataset.f;
  save();sumStaff()}
 function staffClick(b){
  if(b.dataset.pa==='sel'){ecur=b.dataset.id;confirmDel=false;render();return}
- if(b.dataset.pa==='copy'){const txt=MOIS[M]+' '+Y+'\n'+MS().map(p=>{const x=st(p);return p.name+' : HS '+fmt(x.hs)+' · Congé '+x.cp+' j · Maladie '+x.ma+' j · Absent '+abTxt(x.ab,x.abh)}).join('\n')+'\nTOTAL GÉNÉRAL HS : '+fmt(MS().reduce((a,q)=>a+st(q).hs,0));const m=$('#cp2');try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copié ✓'},()=>{m.textContent='Copie impossible'})}catch(e){m.textContent='Copie impossible'}return}
+ if(b.dataset.pa==='copy'){const txt=MOIS[M]+' '+Y+'\n'+MS().map(p=>{const x=st(p);return p.name+' : HS '+fmt(x.hs)+' · Congé '+x.cp+' j · Maladie '+x.ma+' j · Absent '+abTxt(x.ab,x.abh)+(x.fe?' · Férié '+x.fe+' j':'')}).join('\n')+'\nTOTAL GÉNÉRAL HS : '+fmt(MS().reduce((a,q)=>a+st(q).hs,0));const m=$('#cp2');try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copié ✓'},()=>{m.textContent='Copie impossible'})}catch(e){m.textContent='Copie impossible'}return}
  if(b.dataset.pa==='add'){const id='p'+Date.now();S.staff.people.push({id,name:'NOUVEAU NOM'});plAdd('stM',key(Y,M),stD,id);plAdd('lvE',String(Y),leD,id);ecur=id;save();render();const i=document.querySelector('input[data-p="'+id+'"][data-f=name]');if(i){i.focus();i.select()}}
  else askDelete(mode==='leave'?'lve':'staffm',b.dataset.id)}
 function dn(x){return x.a&&x.b&&x.b>=x.a?Math.round((new Date(x.b)-new Date(x.a))/864e5)+1:0}
@@ -1561,13 +1562,13 @@ function xlInterim(){const k=key(Y,M),n=dim(),ALL=MI().filter(hasNm),LVI=Object.
   rows.push([{v:'TOTAL',s:4},...E.flatMap(e=>b4('','','',fmt(monthTotal(e.id,k)),4))])});
  const nb=Math.min(PER,Math.max(1,ALL.length));
  XL.out(xlName('INTERIMS'),'Intérims '+MOIS[M]+' '+Y,rows,merges,[9,...Array(nb).fill(0).flatMap(()=>[8,7,6,7])])}
-function xlEmployes(){const P=MS().filter(hasNm),n=dim(),LV=Object.fromEntries(P.map(q=>[q.id,leaveDays(q.id,Y,M)])),Lb={hs:'Heures sup',cp:'Congé',mal:'Maladie',abs:'Absent'};
+function xlEmployes(){const P=MS().filter(hasNm),n=dim(),LV=Object.fromEntries(P.map(q=>[q.id,leaveDays(q.id,Y,M)])),Lb={hs:'Heures sup',cp:'Congé',mal:'Maladie',abs:'Absent',fer:'Férié'};
  const rows=[[{v:'EMPLOYÉS — '+MOIS[M]+' '+Y+' — '+STORE.name,s:3}],[{v:'JOUR',s:2},...P.map(p=>({v:p.name,s:2,L:1,R:1}))],[{v:'',s:2},...P.map(()=>({v:'',s:2,L:1,R:1}))]];
  for(let d=1;d<=n;d++){const wd=new Date(Y,M,d).getDay(),fr=ferie(Y,M,d);rows.push([{v:JRS[wd]+' '+d+(fr?' ('+fr+')':''),s:1},...P.map(p=>{let r=sdata(p.id).days[d]||{};if(!r.t&&LV[p.id].has(d))r={t:'cp'};if(!r.t||r.t==='x')return{v:'',L:1,R:1};
    return{v:Lb[r.t]+((r.t==='hs'||r.t==='abs')&&r.h?' '+r.h:''),L:1,R:1}})])}
  rows.push([{v:'ACOMPTE / PRÊT €',s:1},...P.map(p=>{const D=sdata(p.id),h=D.ac!=null&&D.ac!=='',r=prSum(p.id,key(Y,M));return{v:!h&&!r?'':Math.round(((h?Number(D.ac):0)-r)*100)/100,L:1,R:1}})]); // v73 : retenues des acomptes et prêts du mois (en négatif)
  rows.push([{v:'NOTE',s:1},...P.map(p=>({v:[...prMois(p.id,key(Y,M)).map(x=>prLib(x)+' : −'+prE(x.p.v)+(x.e.note?' ('+x.e.note+')':'')),sdata(p.id).note||''].filter(Boolean).join('\n'),s:9,L:1,R:1}))]);
- rows.push([{v:'TOTAL',s:4},...P.map(p=>{const x=st(p);return{v:'HS '+fmt(x.hs)+'\nCongés '+x.cp+' j\nMaladie '+x.ma+' j\nAbs '+abTxt(x.ab,x.abh),s:4,L:1,R:1}})]);
+ rows.push([{v:'TOTAL',s:4},...P.map(p=>{const x=st(p);return{v:'HS '+fmt(x.hs)+'\nCongés '+x.cp+' j\nMaladie '+x.ma+' j\nAbs '+abTxt(x.ab,x.abh)+(x.fe?'\nFériés '+x.fe+' j':''),s:4,L:1,R:1}})]);
  XL.out(xlName('EMPLOYES'),'Employés '+MOIS[M]+' '+Y,rows,['A2:A3',...P.map((p,i)=>XL.col(1+i)+'2:'+XL.col(1+i)+'3')],[19,...P.map(()=>Math.max(9,Math.min(13,Math.floor(84/P.length))))])} // v37 : colonnes resserrées quand il y a beaucoup d'employés
 // Congés : une colonne par personne, une ligne par mois (même forme que les autres tableaux). g = 'e' employés, 'i' intérims.
 function xlConges(g){const L=S.leave[Y]||{},T=g==='i'?'INTÉRIMS':'EMPLOYÉS',P=g==='i'?LI(Y):LE(Y);
