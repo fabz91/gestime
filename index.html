@@ -885,7 +885,7 @@ async function storeData(st){if(st.id===STORE.id)return S;
 // v59 : sauvegarde automatique chaque jour (programme PC 1.1.0) : un fichier GESTIME-AAAA-MM-JJ.json avec les deux magasins,
 // au format de l'export (réimportable), dans « sauvegardes » du dossier des données ; 60 jours gardés. Refaite toutes les 2 h (le fichier du jour est remplacé).
 async function gtAutoBk(){if(!window.api||!window.api.autoBackup)return;try{const mag={};for(const st of STORES){const d=await storeData(st);if(d)mag[st.id]=d}
- if(!mag[STORE.id])return;await window.api.autoBackup(JSON.stringify({app:'GESTIME',exporte:new Date().toISOString(),auto:true,magasins:mag},null,1));S.lastBackup=Date.now();localSave();try{bkInfo()}catch(_){}}catch(e){}} /* v80 : la sauvegarde automatique du jour compte comme « Dernière sauvegarde » (avant : « il y a 34 j » en rouge alors qu'elle tournait chaque jour) */
+ if(!mag[STORE.id])return;const ok=await window.api.autoBackup(JSON.stringify({app:'GESTIME',exporte:new Date().toISOString(),auto:true,magasins:mag},null,1));if(ok===false)return;S.lastBackup=Date.now();localSave();try{bkInfo()}catch(_){}}catch(e){}} /* v80 : la sauvegarde automatique du jour compte comme « Dernière sauvegarde » (avant : « il y a 34 j » en rouge alors qu'elle tournait chaque jour) */
 if(window.api&&window.api.autoBackup){setTimeout(gtAutoBk,60000);setInterval(gtAutoBk,2*3600e3)}
 async function doExport(){const mag={};for(const st of STORES){const d=await storeData(st);if(d)mag[st.id]=d}
  const j=JSON.stringify({app:'GESTIME',exporte:new Date().toISOString(),magasins:mag},null,1);
