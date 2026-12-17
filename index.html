@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="gt-version" content="79">
+<meta name="gt-version" content="80">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GES"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#237a3b">
 <link rel="apple-touch-icon" href="ges-icon.png"><script>/* v62 : l'icône GES rouvre le dernier logiciel utilisé (GESTIME ou GESMAR) */try{if(!window.api&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!document.referrer&&!sessionStorage.getItem('ges-go')&&/^(gesmar|gestat)$/.test(localStorage.getItem('ges-app'))){sessionStorage.setItem('ges-go','1');location.replace(localStorage.getItem('ges-app')==='gestat'?'../Gestat/':'../gesmar/')}sessionStorage.setItem('ges-go','1')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest">
 <title>GESTIME</title>
@@ -885,7 +885,7 @@ async function storeData(st){if(st.id===STORE.id)return S;
 // v59 : sauvegarde automatique chaque jour (programme PC 1.1.0) : un fichier GESTIME-AAAA-MM-JJ.json avec les deux magasins,
 // au format de l'export (réimportable), dans « sauvegardes » du dossier des données ; 60 jours gardés. Refaite toutes les 2 h (le fichier du jour est remplacé).
 async function gtAutoBk(){if(!window.api||!window.api.autoBackup)return;try{const mag={};for(const st of STORES){const d=await storeData(st);if(d)mag[st.id]=d}
- if(!mag[STORE.id])return;await window.api.autoBackup(JSON.stringify({app:'GESTIME',exporte:new Date().toISOString(),auto:true,magasins:mag},null,1))}catch(e){}}
+ if(!mag[STORE.id])return;await window.api.autoBackup(JSON.stringify({app:'GESTIME',exporte:new Date().toISOString(),auto:true,magasins:mag},null,1));S.lastBackup=Date.now();localSave();try{bkInfo()}catch(_){}}catch(e){}} /* v80 : la sauvegarde automatique du jour compte comme « Dernière sauvegarde » (avant : « il y a 34 j » en rouge alors qu'elle tournait chaque jour) */
 if(window.api&&window.api.autoBackup){setTimeout(gtAutoBk,60000);setInterval(gtAutoBk,2*3600e3)}
 async function doExport(){const mag={};for(const st of STORES){const d=await storeData(st);if(d)mag[st.id]=d}
  const j=JSON.stringify({app:'GESTIME',exporte:new Date().toISOString(),magasins:mag},null,1);
