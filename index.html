@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="gt-version" content="81">
+<meta name="gt-version" content="82">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GES"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#237a3b">
 <link rel="apple-touch-icon" href="ges-icon.png"><script>/* v62 : l'icône GES rouvre le dernier logiciel utilisé (GESTIME ou GESMAR) */try{if(!window.api&&(navigator.standalone||matchMedia('(display-mode: standalone)').matches)&&!document.referrer&&!sessionStorage.getItem('ges-go')&&/^(gesmar|gestat)$/.test(localStorage.getItem('ges-app'))){sessionStorage.setItem('ges-go','1');location.replace(localStorage.getItem('ges-app')==='gestat'?'../Gestat/':'../gesmar/')}sessionStorage.setItem('ges-go','1')}catch(e){}</script><link rel="manifest" href="manifest.webmanifest">
 <title>GESTIME</title>
@@ -485,6 +485,13 @@ table.int3 tr.dim td{border-bottom:2px solid #d0021b}
 .ecf{border:1px solid #cfd5cf;border-radius:6px;margin:0 0 8px;break-inside:avoid;page-break-inside:avoid}
 .ecfh{display:flex;justify-content:space-between;gap:8px;background:#eef4ef;padding:6px 10px;font-size:13.5px}.ecfh span{color:#555;font-size:11.5px}
 .ecd{width:100%;border-collapse:collapse}.ecd th{width:190px;text-align:left;vertical-align:top;font-weight:700;padding:5px 10px;border-top:1px solid #e3e7e3;font-size:12px}.ecd td{padding:5px 10px;border-top:1px solid #e3e7e3;text-align:left;color:#1b1f1c}.ecd th{color:#1b1f1c}
+/* v82 : téléphone, récapitulatifs et éléments comptables à la largeur de l'écran ; nom modifiable / Supprimer */
+.phnm{display:flex;gap:8px;align-items:center;padding:12px;margin-top:10px}.phnm label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}.phnm input{font-size:16px;width:100%;min-width:0}.phnm .del{align-self:flex-end}
+@media screen and (max-width:640px){.rc{width:100%}.rc th,.rc td{padding:9px 4px!important;font-size:13px;white-space:normal!important}.rc th{font-size:10.5px;letter-spacing:0}.rc td:first-child{overflow-wrap:anywhere;min-width:0!important}
+.ecbar{flex-wrap:wrap;padding:10px 12px}.ecbar>span{display:flex;gap:8px;width:100%}.ecbar button{flex:1}.ecpage{width:calc(100% - 16px);margin:8px auto 30px;padding:16px 12px;box-sizing:border-box}.echd{flex-direction:column;align-items:flex-start;gap:6px}.ecdt{text-align:left}
+.ect,.ect tbody,.ect tfoot,.ect tr{display:block}.ect thead{display:none}.ect tr{border:1px solid #cfd5cf;border-radius:6px;margin:0 0 8px;padding:6px 10px}.ect td{display:flex;justify-content:space-between;gap:10px;border:0;padding:3px 0;font-size:13.5px;text-align:right}.ect td.l{font-size:15px;font-weight:800}
+.ect td:nth-child(2)::before{content:"Horaire / semaine"}.ect td:nth-child(3)::before{content:"Heures sup"}.ect td:nth-child(4)::before{content:"Congés"}.ect td:nth-child(5)::before{content:"Maladie"}.ect td:nth-child(6)::before{content:"Absences"}.ect td:nth-child(7)::before{content:"Fériés"}.ect td:nth-child(8)::before{content:"Acomptes / prêts retenus"}.ect td::before{color:#666;font-weight:500}.ect td:empty{display:none}
+.ecfh{flex-wrap:wrap}.ecd,.ecd tbody,.ecd tr,.ecd th,.ecd td{display:block;width:auto}.ecd td{border-top:0;padding-top:0}}
 .ecn{padding:6px 10px;color:#666;font-style:italic}.ecpied{margin-top:14px;color:#666;font-size:11px;border-top:1px solid #ddd;padding-top:6px}
 @media print{body.ecprinting>*:not(#ecv){display:none!important}body.ecprinting #ecv{position:static;background:#fff;overflow:visible}body.ecprinting .ecbar{display:none}body.ecprinting .ecpage{box-shadow:none;margin:0;width:auto;padding:0}@page{size:A4;margin:12mm}}
 </style></head><body>
@@ -565,6 +572,9 @@ function header(){$('#mo').innerHTML=MOIS.map((n,i)=>`<option value="${i}" ${i==
 const CPI='<input type="text" class="cpx" value="CP" readonly tabindex="-1" title="Congé posé dans l’onglet Congés" aria-label="Congé payé">';
 // v51 : TÉLÉPHONE (écran ≤ 640 px) — onglet Intérim : un seul intérim à la fois, choisi en haut (‹ liste ›)
 const PH=()=>!window.api&&matchMedia('(max-width:640px)').matches; /* GESTIME Web seulement (jamais dans le programme PC) */
+// v82 : nom modifiable et suppression, comme dans les en-têtes des tableaux du PC (mêmes attributs data-…)
+document.addEventListener('change',ev=>{const i=ev.target;if(!i.closest||!i.closest('.phnm'))return;const o=document.querySelector('.phsel select');if(o&&o.selectedOptions[0])o.selectedOptions[0].textContent=(i.value.trim()||'Sans nom').toUpperCase()});
+const phNom=(p,inp,del)=>`<div class="phcard phnm"><label>Nom<input type="text" ${inp} value="${esc(p.name)}" autocomplete="off"></label><button class="del" ${del}>Supprimer</button></div>`;
 function intPh(){
  fixCur();const L=MI(),e=L.find(x=>x.id===cur),n=dim(),k=key(Y,M),i=L.indexOf(e);
  const sel=`<div class="phsel"><button class="phnav" data-act="iprev" ${i<=0?'disabled':''} aria-label="Intérim précédent">‹</button><select id="isel" aria-label="Choisir l’intérim">${L.map(x=>`<option value="${x.id}" ${x.id===cur?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="phnav" data-act="inext" ${i<0||i>=L.length-1?'disabled':''} aria-label="Intérim suivant">›</button></div>`;
@@ -574,7 +584,7 @@ function intPh(){
   rows+=`<tr class="${wd===0||wd===6?'we':''} ${isT?'td':''}"><td class="d">${JRS[wd]} ${d}</td>${['a','d','p'].map(f=>`<td>${f==='a'&&!r.a&&LV1&&LV1.has(d)?CPI:`<input type="time" data-e="${e.id}" data-d="${d}" data-f="${f}" value="${r[f]||''}">`}</td>`).join('')}<td class="t" data-t="${d}"></td></tr>`;
   if(wd===0||d===n){rows+=`<tr class="wk"><td colspan="5">Semaine : <b data-w="${wi}"></b></td></tr>`;wi++}}
  return `${sel}<div class="phtot"><span>Total ${MOIS[M].toLowerCase()}</span><b id="ft"></b></div>
- <div class="phcard"><table class="pht"><thead><tr><th></th><th>Arrivée</th><th>Départ</th><th>Pause</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <div class="phcard"><table class="pht"><thead><tr><th></th><th>Arrivée</th><th>Départ</th><th>Pause</th><th>Total</th></tr></thead><tbody>${rows}</tbody></table></div>${phNom(e,`class="nmf" data-id="${e.id}"`,`data-act="delx" data-id="${e.id}"`)}
  <p style="text-align:center;margin:12px 0"><button class="chip add" data-act="add">+ Ajouter un intérim</button></p>`}
 function plan(){
  fixCur();const e=MI().find(x=>x.id===cur),n=dim(),k=key(Y,M);
@@ -626,7 +636,7 @@ function empPh(){
   if(wd===0&&d<n)rows+=`<tr class="wsep"><td colspan="3"></td></tr>`}
  return `<div class="phlk">${lkBtn(1)}</div>${phSel('esel',[['Employés',P]],ecur)}<div class="phtot phtot2" data-fs="${p.id}"></div>
  <div class="phcard"><table class="pht pht-e"><tbody>${rows}</tbody></table></div>
- <div class="phcard phx"><div><b style="font-size:13px">Acompte / prêt</b>${prCell(p.id,1)}</div><label>Note<textarea class="nta" data-p="${p.id}" data-f="note" rows="3" placeholder="Note (acompte, prêt, remarques…)">${esc(D.note||'')}</textarea></label></div>
+ <div class="phcard phx"><div><b style="font-size:13px">Acompte / prêt</b>${prCell(p.id,1)}</div><label>Note<textarea class="nta" data-p="${p.id}" data-f="note" rows="3" placeholder="Note (acompte, prêt, remarques…)">${esc(D.note||'')}</textarea></label></div>${phNom(p,`data-p="${p.id}" data-f="name"`,`data-pa="del" data-id="${p.id}"`)}
  <p style="text-align:center;margin:12px 0"><button class="chip add" data-pa="add">+ Ajouter un employé</button></p>`}
 function lvPh(){
  const E=LE(Y),I=LI(Y),all=[...E,...I];if(!all.some(p=>p.id===lcur))lcur=all[0]&&all[0].id;const p=all.find(x=>x.id===lcur);
@@ -634,7 +644,8 @@ function lvPh(){
  const L=S.leave[Y]||{};let rows='';
  for(let m=0;m<12;m++){const mm=String(m+1).padStart(2,'0'),arr=(L[p.id]||[]).filter(x=>x.a&&x.a.slice(0,7)===Y+'-'+mm).sort((u,v)=>u.a<v.a?-1:1),adding=ed&&!ed.id&&ed.pid===p.id&&ed.m===m;
   rows+=`<div class="phm"><div class="phmn">${MOIS[m]}</div><div class="lv">${arr.map(x=>ed&&ed.id===x.id?edHtml():`<button class="chip2" data-la="edit" data-l="${p.id}" data-i="${x.id}">du ${fd(x.a)} au ${fd(x.b)} <b>${dtxt(x)}</b></button>`).join('')}${adding?edHtml():`<button class="add2" data-la="new" data-l="${p.id}" data-m="${m}">+ période</button>`}</div></div>`}
- return `${phSel('lsel',[['Employés',E],['Intérims',I]],lcur)}<div class="phtot"><span>Total ${Y}</span><b data-lt="${p.id}"></b></div><div class="phcard">${rows}</div>`}
+ return `${phSel('lsel',[['Employés',E],['Intérims',I]],lcur)}<div class="phtot"><span>Total ${Y}</span><b data-lt="${p.id}"></b></div><div class="phcard">${rows}</div>${I.includes(p)?phNom(p,`class="nmf" data-id="${p.id}"`,`data-act="delx" data-id="${p.id}"`):phNom(p,`data-p="${p.id}" data-f="name"`,`data-pa="del" data-id="${p.id}"`)}
+ <p style="text-align:center;margin:12px 0"><button class="chip add" data-pa="add">+ Employé</button> <button class="chip add" data-act="add">+ Intérim</button></p>`}
 function epPh(){
  const G=epData().groups,all=G.flatMap(g=>g.people);if(!all.some(p=>p.id===pcur))pcur=all[0]&&all[0].id;const p=all.find(x=>x.id===pcur);
  const g0=G[0];if(!p)return `<div class="phcard" style="padding:14px"><p class="mut">Aucune personne.</p>${g0?`<button class="chip add" data-ep="addp" data-g="${g0.id}">+ Ajouter</button>`:''}</div>`;
@@ -643,7 +654,7 @@ function epPh(){
  let rows='';for(let d=0;d<7;d++)rows+=`<div class="phd${d>4?' we':''}"><div class="phdh"><b>${DJ[d]}</b><b class="et" data-ept="${p.id}_${d}"></b></div>
   <div class="phdr"><span class="mut">1</span>${ti(d,'a1')}<span>–</span>${ti(d,'b1')}</div><div class="phdr"><span class="mut">2</span>${ti(d,'a2')}<span>–</span>${ti(d,'b2')}</div>
   <div class="phdr"><span class="mut">Pause</span>${ti(d,'p')}<input type="text" class="emag" data-e2="${p.id}" data-wd="${d}" data-f="mag" value="${esc((p.days[d]||{}).mag||'')}" placeholder="magasin" aria-label="Magasin ${DJ[d].toLowerCase()}"></div></div>`;
- return `${phSel('psel',G.map(x=>[x.title||'Personnes',x.people]),pcur)}<div class="phtot"><span>Total semaine</span><b data-epw="${p.id}"></b></div><div class="phcard">${rows}</div>
+ return `${phSel('psel',G.map(x=>[x.title||'Personnes',x.people]),pcur)}<div class="phtot"><span>Total semaine</span><b data-epw="${p.id}"></b></div><div class="phcard">${rows}</div>${phNom(p,`data-e2="${p.id}" data-f="name"`,`data-ep="delp" data-id="${p.id}"`)}
  <p style="text-align:center;margin:12px 0"><button class="chip add" data-ep="addp" data-g="${g.id}">+ Ajouter dans ${esc(g.title||'la liste')}</button></p>`}
 function emp(){
  const P=MS(),n=dim(),td=new Date(),LV=Object.fromEntries(P.map(q=>[q.id,leaveDays(q.id,Y,M)])),O=EO;
@@ -824,7 +835,7 @@ function staffChange(t){const pid=t.dataset.p,f=t.dataset.f;
 function staffClick(b){
  if(b.dataset.pa==='sel'){ecur=b.dataset.id;confirmDel=false;render();return}
  if(b.dataset.pa==='copy'){const txt=MOIS[M]+' '+Y+'\n'+MS().map(p=>{const x=st(p);return p.name+' : HS '+fmt(x.hs)+' · Congé '+x.cp+' j · Maladie '+x.ma+' j · Absent '+abTxt(x.ab,x.abh)+(x.fe?' · Férié '+x.fe+' j':'')}).join('\n')+'\nTOTAL GÉNÉRAL HS : '+fmt(MS().reduce((a,q)=>a+st(q).hs,0));const m=$('#cp2');try{navigator.clipboard.writeText(txt).then(()=>{m.textContent='Copié ✓'},()=>{m.textContent='Copie impossible'})}catch(e){m.textContent='Copie impossible'}return}
- if(b.dataset.pa==='add'){const id='p'+Date.now();S.staff.people.push({id,name:'NOUVEAU NOM'});plAdd('stM',key(Y,M),stD,id);plAdd('lvE',String(Y),leD,id);ecur=id;save();render();const i=document.querySelector('input[data-p="'+id+'"][data-f=name]');if(i){i.focus();i.select()}}
+ if(b.dataset.pa==='add'){const id='p'+Date.now();S.staff.people.push({id,name:'NOUVEAU NOM'});plAdd('stM',key(Y,M),stD,id);plAdd('lvE',String(Y),leD,id);ecur=id;lcur=id;save();render();const i=document.querySelector('input[data-p="'+id+'"][data-f=name]');if(i){i.focus();i.select()}}
  else askDelete(mode==='leave'?'lve':'staffm',b.dataset.id)}
 function dn(x){return x.a&&x.b&&x.b>=x.a?Math.round((new Date(x.b)-new Date(x.a))/864e5)+1:0}
 // v78 : total d'une année = jours de congé tombant DANS cette année, chaque jour compté une seule fois (avant : un congé du 28/12 au 03/01
@@ -1068,7 +1079,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  else if(b.dataset.act==='sel'){cur=b.dataset.id;confirmDel=false;render()}
  else if(b.dataset.act==='lvvu'){const t=new Date(),t0=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');S.lvVu=(S.lvVu||[]).filter(k=>k.split('|')[1]>t0).concat(lvSoon().map(x=>x.key));save();render()} /* v52 : congés vus (synchronisé sur tous les appareils) */
  else if(b.dataset.act==='iprev'||b.dataset.act==='inext'){const L=MI(),i=L.findIndex(x=>x.id===cur),j=i+(b.dataset.act==='inext'?1:-1);if(L[j]){cur=L[j].id;render()}}
- else if(b.dataset.act==='add'){const id='e'+Date.now();S.emps.push({id,name:'NOUVEAU NOM'});intFix(key(Y,M)).push({id});plAdd('lvI',String(Y),liD(Y),id);cur=id;save();render();const i=$('#nm2')||document.querySelector('.nmf[data-id="'+id+'"]');if(i){i.focus();i.select()}}
+ else if(b.dataset.act==='add'){const id='e'+Date.now();S.emps.push({id,name:'NOUVEAU NOM'});intFix(key(Y,M)).push({id});plAdd('lvI',String(Y),liD(Y),id);cur=id;lcur=id;save();render();const i=$('#nm2')||document.querySelector('.nmf[data-id="'+id+'"]');if(i){i.focus();i.select()}}
  else if(b.dataset.act==='del'||b.dataset.act==='delx'){askDelete(mode==='leave'?'lvi':'intm',b.dataset.id||cur)}
  else if(b.dataset.act==='copy'){const k=key(Y,M);const txt=MOIS[M]+' '+Y+'\n'+MI().map(e=>e.name+' : '+fmt(monthTotal(e.id,k))).join('\n')+'\nTOTAL GÉNÉRAL : '+fmt(MI().reduce((a,e)=>a+monthTotal(e.id,k),0));
   const ok=()=>{$('#cp').textContent='Copié ✓'};try{navigator.clipboard.writeText(txt).then(ok,()=>{$('#cp').textContent='Copie impossible'})}catch(e){$('#cp').textContent='Copie impossible'}}});
@@ -1349,7 +1360,7 @@ function epChange(t){
  if(!r.a1&&!r.b1&&!r.a2&&!r.b2&&!r.p&&!r.mag)delete p.days[d];
  save();epCalc()}
 function epClick(b){const a=b.dataset.ep;
- if(a==='addp'){const g=epData().groups.find(x=>x.id===b.dataset.g);if(!g)return;const id='q'+Date.now();g.people.push({id,name:'NOUVEAU NOM',note:'',days:{}});save();render();const i=document.querySelector('input[data-e2="'+id+'"][data-f=name]');if(i){i.focus();i.select()}}
+ if(a==='addp'){const g=epData().groups.find(x=>x.id===b.dataset.g);if(!g)return;const id='q'+Date.now();g.people.push({id,name:'NOUVEAU NOM',note:'',days:{}});pcur=id;save();render();const i=document.querySelector('input[data-e2="'+id+'"][data-f=name]');if(i){i.focus();i.select()}}
  else if(a==='addg'){const id='g'+Date.now();epData().groups.push({id,title:'NOUVEAU GROUPE',people:[]});save();render();const i=document.querySelector('input[data-g="'+id+'"]');if(i){i.focus();i.select()}}
  else if(a==='delp')askDelete('epers',b.dataset.id);
  else if(a==='delg')askDelete('egrp',b.dataset.id);
